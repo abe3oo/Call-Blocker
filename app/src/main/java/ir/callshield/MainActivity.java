@@ -169,7 +169,7 @@ public class MainActivity extends Activity {
         label(l,"وقتی این گزینه خاموش است، تماس مخاطبین ذخیره‌شده مجاز است. شماره‌های استثنا همیشه مجازند.",14,muted,false);
         toggle(l,"حالت تاریک",bg==0xff0c1929,v->{p.edit().putBoolean("dark",v).apply();render();});
         label(l,"فقط تماس تلفنی ورودی با شمارهٔ قابل مشاهده بررسی می‌شود. قوانین و ۱۰۰ تماس اخیر ردشده فقط روی همین گوشی ذخیره می‌شوند.",14,muted,false);
-        TextView version=label(body,"تماس‌بان  •  نسخهٔ ۱٫۱٫۱",13,muted,false);
+        TextView version=label(body,"تماس‌بان  •  نسخهٔ ۱٫۱٫۲",13,muted,false);
         version.setGravity(Gravity.CENTER);
         TextView credit=label(body,"created by @Abe3oo",15,accent,true);
         credit.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);

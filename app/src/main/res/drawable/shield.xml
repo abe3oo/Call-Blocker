@@ -1,5 +1,22 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="64dp" android:height="64dp" android:viewportWidth="64" android:viewportHeight="64">
-<path android:fillColor="#10354A" android:pathData="M16,0 H48 Q64,0 64,16 V48 Q64,64 48,64 H16 Q0,64 0,48 V16 Q0,0 16,0"/>
-<path android:fillColor="#56E1C1" android:pathData="M32,8 L51,15 V29 Q51,47 32,56 Q13,47 13,29 V15 Z"/>
-<path android:strokeColor="#10354A" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeWidth="5" android:fillColor="#00000000" android:pathData="M22,30 L29,37 L42,24"/>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="64dp" android:height="64dp"
+    android:viewportWidth="100" android:viewportHeight="100">
+    <path android:pathData="M25 0 H75 A25 25 0 0 1 100 25 V75 A25 25 0 0 1 75 100 H25 A25 25 0 0 1 0 75 V25 A25 25 0 0 1 25 0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:startX="0" android:startY="0" android:endX="70" android:endY="100"
+                android:startColor="#12465C" android:endColor="#041C32" />
+        </aapt:attr>
+    </path>
+    <path android:pathData="M50 10 C61 17 70 19 82 22 L82 45 C82 66 69 81 50 90 C31 81 18 66 18 45 L18 22 C30 19 39 17 50 10Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:startX="18" android:startY="10" android:endX="62.8" android:endY="90"
+                android:startColor="#A0FFE4" android:endColor="#17D0B1" />
+        </aapt:attr>
+    </path>
+    <group android:translateX="11" android:translateY="10" android:scaleX="0.77" android:scaleY="0.77">
+        <path android:fillColor="#062A38" android:pathData="M35 23 Q38 22 40 26 L45 37 Q46 40 43 43 L39 47 Q43 56 53 61 L58 56 Q60 54 63 55 L74 60 Q78 62 76 66 L73 73 Q71 78 64 77 C45 75 25 55 23 36 Q22 29 27 27 Z" />
+    </group>
+    <path android:strokeColor="#062A38" android:strokeWidth="4.5"
+        android:strokeLineCap="round" android:pathData="M52 34 Q63 36 65 47" />
 </vector>

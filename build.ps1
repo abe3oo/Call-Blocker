@@ -21,7 +21,7 @@ RunTool jar uf "$dir\base.apk" -C $dir classes.dex
 RunTool "$bt\zipalign.exe" -f 4 "$dir\base.apk" "$dir\ready.apk"
 $key='work\callshield-test.jks'
 if(!(Test-Path $key)){RunTool keytool -genkeypair -keystore $key -storepass android -keypass android -alias callshield -dname 'CN=CallShield Test' -keyalg RSA -keysize 2048 -validity 10000}
-$out='outputs\CallShield-1.1.1.apk'
+$out='outputs\CallShield-1.1.2.apk'
 RunTool "$bt\apksigner.bat" sign --ks $key --ks-pass pass:android --out $out "$dir\ready.apk"
 RunTool "$bt\apksigner.bat" verify --verbose $out
 RunTool "$bt\aapt2.exe" dump badging $out
