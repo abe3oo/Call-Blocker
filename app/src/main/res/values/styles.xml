@@ -1,4 +1,16 @@
-<resources><style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
-<item name="android:fontFamily">sans</item><item name="android:colorAccent">#36BCAC</item>
-<item name="android:windowBackground">#102339</item><item name="android:windowLightStatusBar">false</item>
-</style></resources>
+<resources>
+    <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">@font/vazirmatn</item>
+        <item name="android:colorAccent">#36BCAC</item>
+        <item name="android:windowBackground">#102339</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+    <style name="DialogDark" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:fontFamily">@font/vazirmatn</item>
+        <item name="android:colorAccent">#64E2C6</item>
+    </style>
+    <style name="DialogLight" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:fontFamily">@font/vazirmatn</item>
+        <item name="android:colorAccent">#006857</item>
+    </style>
+</resources>

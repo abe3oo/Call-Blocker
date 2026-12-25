@@ -18,6 +18,7 @@ public class MainActivity extends Activity {
     ScrollView scroll;
     int tab,ink,muted,card,bg,accent;
     boolean active;
+    Typeface bodyFont, heading, actionFont;
     int dp(int x){return Math.round(x*getResources().getDisplayMetrics().density);}
     GradientDrawable shape(int color,int radius){
         GradientDrawable g=new GradientDrawable();g.setColor(color);g.setCornerRadius(dp(radius));return g;
@@ -33,12 +34,12 @@ public class MainActivity extends Activity {
     TextView label(LinearLayout l,String text,int size,int color,boolean bold){
         TextView t=new TextView(this);t.setText(text);t.setTextSize(size);t.setTextColor(color);
         t.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);t.setPadding(0,dp(4),0,dp(5));
-        if(bold)t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setTypeface(bold?heading:bodyFont);
         l.addView(t,l.getOrientation()==0?new LinearLayout.LayoutParams(0,-2,1):new LinearLayout.LayoutParams(-1,-2));
         return t;
     }
     Button button(LinearLayout l,String s,boolean solid,Runnable action){
-        Button b=new Button(this);b.setText(s);b.setTextSize(14);b.setMinHeight(dp(48));b.setMinimumHeight(dp(48));
+        Button b=new Button(this);b.setTypeface(actionFont);b.setText(s);b.setTextSize(14);b.setMinHeight(dp(48));b.setMinimumHeight(dp(48));
         b.setTextColor(solid?0xffffffff:accent);b.setBackground(new android.graphics.drawable.RippleDrawable(
             android.content.res.ColorStateList.valueOf(0x408cddcf),
             shape(solid?0xff087569:0x1900b89c,13),null));
@@ -54,7 +55,7 @@ public class MainActivity extends Activity {
     void toast(String msg){Toast.makeText(this,msg,Toast.LENGTH_LONG).show();}
     Context dialogContext(){
         return new ContextThemeWrapper(this,bg==0xff0c1929?
-            android.R.style.Theme_Material_Dialog_Alert:android.R.style.Theme_Material_Light_Dialog_Alert);
+            R.style.DialogDark:R.style.DialogLight);
     }
     AlertDialog.Builder dialog(){return new AlertDialog.Builder(dialogContext());}
     String digits(int count){return String.format(new Locale("fa"),"%d",count);}
@@ -87,7 +88,11 @@ public class MainActivity extends Activity {
         label(l,hint,14,muted,false).setGravity(Gravity.CENTER);
     }
     @Override public void onCreate(Bundle b){
-        super.onCreate(b);p=prefs(this);roles=getSystemService(RoleManager.class);
+        super.onCreate(b);
+        bodyFont=getResources().getFont(R.font.vazirmatn);
+        heading=Typeface.create(bodyFont,700,false);
+        actionFont=Typeface.create(bodyFont,600,false);
+        p=prefs(this);roles=getSystemService(RoleManager.class);
         tab=b==null?0:b.getInt("tab");
         scroll=new ScrollView(this);scroll.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         scroll.setFitsSystemWindows(true);scroll.setClipToPadding(false);
@@ -120,7 +125,7 @@ public class MainActivity extends Activity {
             Switch power=new Switch(this);
             power.setText(on?"فیلتر روشن است":"فیلتر خاموش است");
             power.setTextColor(Color.WHITE);power.setTextSize(19);
-            power.setTypeface(Typeface.DEFAULT_BOLD);power.setMinHeight(dp(48));
+            power.setTypeface(heading);power.setMinHeight(dp(48));
             power.setChecked(on);power.setSwitchPadding(dp(6));
             power.setThumbTintList(android.content.res.ColorStateList.valueOf(on?0xff75f4cf:0xffd1dde8));
             power.setTrackTintList(android.content.res.ColorStateList.valueOf(on?0xff158775:0xff63748a));
@@ -164,7 +169,7 @@ public class MainActivity extends Activity {
         label(l,"وقتی این گزینه خاموش است، تماس مخاطبین ذخیره‌شده مجاز است. شماره‌های استثنا همیشه مجازند.",14,muted,false);
         toggle(l,"حالت تاریک",bg==0xff0c1929,v->{p.edit().putBoolean("dark",v).apply();render();});
         label(l,"فقط تماس تلفنی ورودی با شمارهٔ قابل مشاهده بررسی می‌شود. قوانین و ۱۰۰ تماس اخیر ردشده فقط روی همین گوشی ذخیره می‌شوند.",14,muted,false);
-        TextView version=label(body,"تماس‌بان  •  نسخهٔ ۱٫۱",13,muted,false);
+        TextView version=label(body,"تماس‌بان  •  نسخهٔ ۱٫۱٫۱",13,muted,false);
         version.setGravity(Gravity.CENTER);
         TextView credit=label(body,"created by @Abe3oo",15,accent,true);
         credit.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
