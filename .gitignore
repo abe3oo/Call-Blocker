@@ -1,0 +1,7 @@
+work/
+outputs/
+.gradle/
+.idea/
+**/build/
+*.jks
+local.properties

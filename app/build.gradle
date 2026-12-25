@@ -1,0 +1,12 @@
+plugins { id 'com.android.application' version '8.10.1' }
+android {
+    namespace 'ir.callshield'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'ir.callshield'
+        minSdk 29
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+    }
+}
