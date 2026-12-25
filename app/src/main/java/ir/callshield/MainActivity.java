@@ -39,7 +39,9 @@ public class MainActivity extends Activity {
     }
     Button button(LinearLayout l,String s,boolean solid,Runnable action){
         Button b=new Button(this);b.setText(s);b.setTextSize(14);b.setMinHeight(dp(48));b.setMinimumHeight(dp(48));
-        b.setTextColor(solid?0xffffffff:accent);b.setBackground(shape(solid?0xff087769:0x1600b89c,14));
+        b.setTextColor(solid?0xffffffff:accent);b.setBackground(new android.graphics.drawable.RippleDrawable(
+            android.content.res.ColorStateList.valueOf(0x408cddcf),
+            shape(solid?0xff087569:0x1900b89c,13),null));
         b.setPadding(dp(6),dp(6),dp(6),dp(6));b.setOnClickListener(v->action.run());
         LinearLayout.LayoutParams lp=l.getOrientation()==0?new LinearLayout.LayoutParams(0,-2,1):new LinearLayout.LayoutParams(-1,-2);
         lp.setMargins(dp(2),dp(4),dp(2),dp(4));l.addView(b,lp);return b;
@@ -50,6 +52,40 @@ public class MainActivity extends Activity {
         sw.setOnCheckedChangeListener((v,on)->action.accept(on));l.addView(sw,-1,-2);
     }
     void toast(String msg){Toast.makeText(this,msg,Toast.LENGTH_LONG).show();}
+    Context dialogContext(){
+        return new ContextThemeWrapper(this,bg==0xff0c1929?
+            android.R.style.Theme_Material_Dialog_Alert:android.R.style.Theme_Material_Light_Dialog_Alert);
+    }
+    AlertDialog.Builder dialog(){return new AlertDialog.Builder(dialogContext());}
+    String digits(int count){return String.format(new Locale("fa"),"%d",count);}
+    LinearLayout column(LinearLayout row){
+        LinearLayout c=new LinearLayout(this);
+        c.setOrientation(LinearLayout.VERTICAL);
+        row.addView(c,new LinearLayout.LayoutParams(0,-2,1));
+        return c;
+    }
+    void icon(LinearLayout row,int res,int color,String title,Runnable action){
+        ImageButton b=new ImageButton(this);
+        b.setImageResource(res);b.setColorFilter(color);
+        b.setContentDescription(title);
+        b.setBackground(new android.graphics.drawable.RippleDrawable(
+            android.content.res.ColorStateList.valueOf(0x304cafa4),null,shape(Color.WHITE,24)));
+        b.setOnClickListener(v->action.run());
+        row.addView(b,dp(48),dp(48));
+    }
+    void ruleText(LinearLayout c,String number,String detail,int color){
+        TextView t=label(c,number,18,ink,true);
+        t.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+        t.setTextDirection(View.TEXT_DIRECTION_LTR);
+        t.setGravity(Gravity.RIGHT);
+        t.setPadding(0,0,0,0);
+        label(c,detail,13,color,false).setPadding(0,dp(2),0,0);
+    }
+    void empty(String title,String hint){
+        LinearLayout l=box(body,false,card,22);
+        label(l,title,17,ink,true).setGravity(Gravity.CENTER);
+        label(l,hint,14,muted,false).setGravity(Gravity.CENTER);
+    }
     @Override public void onCreate(Bundle b){
         super.onCreate(b);p=prefs(this);roles=getSystemService(RoleManager.class);
         tab=b==null?0:b.getInt("tab");
@@ -76,9 +112,30 @@ public class MainActivity extends Activity {
         label(head,"  تماس‌بان",24,ink,true);
         active=roles!=null && roles.isRoleHeld(RoleManager.ROLE_CALL_SCREENING);
         boolean on=p.getBoolean("on",true);
-        LinearLayout hero=box(body,false,0xff10354a,18);
-        label(hero,!active?"نیاز به فعال‌سازی":on?"فیلتر تماس روشن است":"فیلتر تماس خاموش است",20,0xff76ebd1,true);
-        label(hero,"تماس‌های ردشده  •  "+p.getInt("count",0),15,Color.WHITE,false);
+        LinearLayout hero=box(body,false,0,18);
+        GradientDrawable panel=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            new int[]{0xff122941,active&&on?0xff095953:0xff354961});
+        panel.setCornerRadius(dp(24));hero.setBackground(panel);
+        if(active){
+            Switch power=new Switch(this);
+            power.setText(on?"فیلتر روشن است":"فیلتر خاموش است");
+            power.setTextColor(Color.WHITE);power.setTextSize(19);
+            power.setTypeface(Typeface.DEFAULT_BOLD);power.setMinHeight(dp(48));
+            power.setChecked(on);power.setSwitchPadding(dp(6));
+            power.setThumbTintList(android.content.res.ColorStateList.valueOf(on?0xff75f4cf:0xffd1dde8));
+            power.setTrackTintList(android.content.res.ColorStateList.valueOf(on?0xff158775:0xff63748a));
+            power.setOnCheckedChangeListener((v,value)->{p.edit().putBoolean("on",value).apply();render();});
+            hero.addView(power,-1,-2);
+        }else label(hero,"فعال‌سازی تماس‌بان",20,Color.WHITE,true);
+        View divider=new View(this);divider.setBackgroundColor(0x36ffffff);
+        LinearLayout.LayoutParams line=new LinearLayout.LayoutParams(-1,dp(1));
+        line.setMargins(0,dp(8),0,dp(8));hero.addView(divider,line);
+        LinearLayout stats=new LinearLayout(this);stats.setOrientation(LinearLayout.HORIZONTAL);hero.addView(stats,-1,-2);
+        LinearLayout calls=column(stats), filters=column(stats);
+        label(calls,digits(p.getInt("count",0)),23,0xff93f6da,true);
+        label(calls,"تماس ردشده",13,0xffdeedf4,false);
+        label(filters,digits(rules(p).size()),23,0xff93f6da,true);
+        label(filters,"قانون و استثنا",13,0xffdeedf4,false);
         if(!active){
             label(hero,"در پنجرهٔ اندروید، تماس‌بان را برای شناسایی تماس و هرزنامه انتخاب کنید.",14,0xffd5e4ec,false);
             button(hero,"فعال‌سازی در اندروید",true,()->{
@@ -87,24 +144,32 @@ public class MainActivity extends Activity {
                 catch(ActivityNotFoundException e){toast("در تنظیمات برنامه‌های پیش‌فرض، شناسایی تماس را بررسی کنید.");}
             });
         }
-        LinearLayout nav=box(body,true,0,0);
+        LinearLayout nav=box(body,true,card,3);
         String[] names={"قوانین","تاریخچه","تنظیمات"};
-        for(int i=0;i<3;i++){int k=i;button(nav,names[i],tab==i,()->{tab=k;render();scroll.scrollTo(0,0);});}
+        for(int i=0;i<3;i++){int k=i;Button choice=button(nav,names[i],tab==i,()->{tab=k;render();scroll.scrollTo(0,0);});
+            choice.setSelected(tab==i);
+            if(tab!=i){choice.setBackgroundColor(Color.TRANSPARENT);choice.setTextColor(muted);}}
         if(tab==0)rulesPage();else if(tab==1)history();else settings();
     }
     void settings(){
         LinearLayout l=box(body,false,card,16);
-        toggle(l,"فیلتر تماس‌های ورودی",p.getBoolean("on",true),v->{p.edit().putBoolean("on",v).apply();render();});
+        if(!active)toggle(l,"فیلتر تماس‌های ورودی",p.getBoolean("on",true),v->{p.edit().putBoolean("on",v).apply();render();});
         toggle(l,"اعمال قوانین روی مخاطبین",permitted(this)&&p.getBoolean("contacts",false),v->{
             if(v&&!permitted(this)){
                 render();
-                new AlertDialog.Builder(this).setTitle("دسترسی به مخاطبین").setMessage("اندروید برای بررسی شماره‌های ذخیره‌شده به این مجوز نیاز دارد. فقط مخاطبینی که شماره‌شان با قانون مطابقت دارد مسدود می‌شوند. اطلاعات از گوشی خارج نمی‌شود.")
+                dialog().setTitle("دسترسی به مخاطبین").setMessage("اندروید برای بررسی شماره‌های ذخیره‌شده به این مجوز نیاز دارد. فقط مخاطبینی که شماره‌شان با قانون مطابقت دارد مسدود می‌شوند. اطلاعات از گوشی خارج نمی‌شود.")
                 .setPositiveButton("ادامه",(d,w)->requestPermissions(new String[]{android.Manifest.permission.READ_CONTACTS},11)).setNegativeButton("انصراف",null).show();
             }else{p.edit().putBoolean("contacts",v).apply();render();}
         });
         label(l,"وقتی این گزینه خاموش است، تماس مخاطبین ذخیره‌شده مجاز است. شماره‌های استثنا همیشه مجازند.",14,muted,false);
         toggle(l,"حالت تاریک",bg==0xff0c1929,v->{p.edit().putBoolean("dark",v).apply();render();});
         label(l,"فقط تماس تلفنی ورودی با شمارهٔ قابل مشاهده بررسی می‌شود. قوانین و ۱۰۰ تماس اخیر ردشده فقط روی همین گوشی ذخیره می‌شوند.",14,muted,false);
+        TextView version=label(body,"تماس‌بان  •  نسخهٔ ۱٫۱",13,muted,false);
+        version.setGravity(Gravity.CENTER);
+        TextView credit=label(body,"created by @Abe3oo",15,accent,true);
+        credit.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+        credit.setTextDirection(View.TEXT_DIRECTION_LTR);
+        credit.setGravity(Gravity.CENTER);
     }
     @Override public void onRequestPermissionsResult(int code,String[] names,int[] results){
         super.onRequestPermissionsResult(code,names,results);
@@ -115,42 +180,45 @@ public class MainActivity extends Activity {
     String plain(String r){return r.replaceFirst("^[!=]","");}
     void save(Set<String> s){p.edit().putStringSet("rules",s).apply();render();}
     void rulesPage(){
-        LinearLayout l=box(body,false,card,14);
-        label(l,"قوانین تماس",19,ink,true);
-        label(l,"برای رد تماس، پیش‌شماره یا شمارهٔ کامل را اضافه کنید. استثناها همیشه مجازند.",14,muted,false);
-        LinearLayout row=box(l,true,0,0);
-        button(row,"＋ افزودن قانون",true,()->edit(null,false));button(row,"آزمایش شماره",false,()->edit(null,true));
+        LinearLayout row=box(body,true,0,0);
+        button(row,"＋ افزودن قانون",true,()->edit(null,false));
+        button(row,"آزمایش شماره",false,()->edit(null,true));
         Set<String> all=rules(p);
-        if(all.isEmpty())label(body,"هنوز قانونی ثبت نشده است.",15,muted,false);
+        if(all.isEmpty())empty("هنوز قانونی ندارید","با «افزودن قانون» یک پیش‌شماره یا شمارهٔ کامل ثبت کنید.");
         for(String r:all){
-            LinearLayout a=box(body,false,card,14);
-            LinearLayout h=box(a,true,0,0);
-            label(h,kind(r),14,accent,true);
-            TextView t=label(h,plain(r),19,ink,true);t.setTextDirection(View.TEXT_DIRECTION_LTR);t.setGravity(Gravity.LEFT);
-            LinearLayout b=box(a,true,0,0);
-            button(b,"ویرایش",false,()->edit(r,false));
-            button(b,"حذف",false,()->new AlertDialog.Builder(this).setMessage("قانون "+plain(r)+" حذف شود؟")
-              .setPositiveButton("حذف",(d,w)->{Set<String>s=rules(p);s.remove(r);save(s);}).setNegativeButton("انصراف",null).show()).setTextColor(bg==0xff0c1929?0xffffa69c:0xffae302b);
+            LinearLayout a=box(body,true,card,10);
+            View flag=new View(this);
+            flag.setBackground(shape(r.startsWith("!")?0xff30b795:0xff7595ee,4));
+            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(dp(4),dp(34));
+            lp.setMargins(dp(10),0,dp(6),0);a.addView(flag,lp);
+            LinearLayout text=column(a);
+            ruleText(text,plain(r),kind(r),r.startsWith("!")?accent:muted);
+            text.setOnClickListener(v->edit(r,false));
+            icon(a,R.drawable.edit,accent,"ویرایش "+plain(r),()->edit(r,false));
+            icon(a,R.drawable.trash,bg==0xff0c1929?0xffffa69c:0xffad4149,"حذف "+plain(r),
+                ()->dialog().setMessage("قانون "+plain(r)+" حذف شود؟")
+                .setPositiveButton("حذف",(d,w)->{Set<String>s=rules(p);s.remove(r);save(s);})
+                .setNegativeButton("انصراف",null).show());
         }
     }
     void edit(String old,boolean test){
         LinearLayout panel=new LinearLayout(this);panel.setOrientation(1);panel.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         panel.setPadding(dp(20),dp(10),dp(20),dp(12));
-        EditText field=new EditText(this);field.setSingleLine();field.setHint(test?"09123456789":"0942");
+        EditText field=new EditText(dialogContext());field.setSingleLine();field.setHint(test?"09123456789":"0942");
         field.setTextDirection(View.TEXT_DIRECTION_LTR);field.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);
         field.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         panel.addView(field,-1,-2);
         RadioGroup group=new RadioGroup(this);panel.addView(group);
-        CheckBox contact=new CheckBox(this);
+        CheckBox contact=new CheckBox(dialogContext());
         if(test){contact.setText("شماره در مخاطبین ذخیره شده است");panel.addView(contact);}
         else{
             String[] options={"پیش‌شماره یا الگو","شمارهٔ کامل","استثنا • همیشه مجاز"};
-            for(int i=0;i<3;i++){RadioButton rb=new RadioButton(this);rb.setId(i+1);rb.setText(options[i]);group.addView(rb);}
+            for(int i=0;i<3;i++){RadioButton rb=new RadioButton(dialogContext());rb.setId(i+1);rb.setText(options[i]);group.addView(rb);}
             group.check(old==null?1:old.startsWith("=")?2:old.startsWith("!")?3:1);
             if(old!=null)field.setText(plain(old));
-            label(panel,"برای هر تعداد رقم از * و برای یک رقم از ? استفاده کنید. مثال: ‎0942* یا ‎*1234",14,0xffb7d5da,false);
+            label(panel,"برای هر تعداد رقم از * و برای یک رقم از ? استفاده کنید. مثال: ‎0942* یا ‎*1234",14,muted,false);
         }
-        AlertDialog d=new AlertDialog.Builder(this).setTitle(test?"شبیه‌سازی تماس":old==null?"قانون جدید":"ویرایش قانون")
+        AlertDialog d=dialog().setTitle(test?"شبیه‌سازی تماس":old==null?"قانون جدید":"ویرایش قانون")
           .setView(panel).setNegativeButton("انصراف",null).setPositiveButton(test?"بررسی":"ذخیره",null).show();
         d.getButton(-1).setOnClickListener(v->{
             String n=Rules.normalize(field.getText().toString());int id=group.getCheckedRadioButtonId();
@@ -158,7 +226,7 @@ public class MainActivity extends Activity {
             Set<String> s=rules(p);
             if(test){
                 String hit=Rules.decision(n,s,p.getBoolean("on",true),contact.isChecked(),permitted(this)&&p.getBoolean("contacts",false));
-                new AlertDialog.Builder(this).setTitle(hit.isEmpty()?"تماس مجاز است":"تماس رد می‌شود")
+                dialog().setTitle(hit.isEmpty()?"تماس مجاز است":"تماس رد می‌شود")
                   .setMessage((hit.isEmpty()?"":kind(hit)+"  "+plain(hit)+"\n")+(active?"نتیجه بر اساس تنظیمات فعلی است.":"این فقط شبیه‌سازی است. ابتدا تماس‌بان را در اندروید فعال کنید.")).setPositiveButton("باشه",null).show();return;
             }
             String r=(id==2?"=":id==3?"!":"")+n;
@@ -169,15 +237,15 @@ public class MainActivity extends Activity {
     }
     void history(){
         String entries=p.getString("log","");
-        if(entries.isEmpty()){label(body,"هنوز تماسی رد نشده است.",16,muted,false);return;}
-        button(body,"پاک کردن تاریخچه و شمارنده",false,()->new AlertDialog.Builder(this).setMessage("همهٔ سوابق حذف شوند؟")
+        if(entries.isEmpty()){empty("تاریخچه خالی است","شماره، زمان و دلیل رد تماس در این بخش نمایش داده می‌شود.");return;}
+        button(body,"پاک کردن تاریخچه و شمارنده",false,()->dialog().setMessage("همهٔ سوابق حذف شوند؟")
           .setPositiveButton("پاک کردن",(d,w)->{p.edit().remove("log").remove("count").apply();render();}).setNegativeButton("انصراف",null).show());
         SimpleDateFormat fmt=new SimpleDateFormat("yyyy/MM/dd  HH:mm",Locale.US);
         for(String line:entries.split("\n")){
             String[] f=line.split("\\|");if(f.length!=3)continue;
             LinearLayout a=box(body,false,card,14);
-            label(a,f[1],19,ink,true).setTextDirection(View.TEXT_DIRECTION_LTR);
-            label(a,fmt.format(new Date(Long.parseLong(f[0])))+"   •   "+kind(f[2])+"  "+plain(f[2]),14,muted,false);
+            ruleText(a,f[1],kind(f[2])+"  ‎"+plain(f[2]),accent);
+            label(a,fmt.format(new Date(Long.parseLong(f[0]))),13,muted,false).setTextDirection(View.TEXT_DIRECTION_LTR);
         }
     }
 }
